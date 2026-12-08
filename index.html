@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your exam seat · Final Examination Fall 2026</title>
+<meta name="description" content="Search the Fall 2026 final examination seating plan by name or roll number.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e6f0fb; --surface:#ffffff; --ink:#0f2742; --muted:#586f89; --line:#cfdff2;
+  --brand:#1f5fbf; --brand-ink:#ffffff; --tag:#12315c; --tag-ink:#ffffff; --focus:#1f5fbf;
+  --soon:#eef5ff; --shadow:0 1px 2px rgba(15,39,66,.06),0 8px 24px rgba(31,95,191,.10);
+  --glow:0 0 0 4px rgba(31,95,191,.16),0 6px 22px rgba(31,95,191,.22);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 50% -80px,#fbfdff 0%,rgba(251,253,255,0) 70%),linear-gradient(180deg,#dcebfa 0%,var(--bg) 40%,#eef5fd 100%) fixed;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px}
+h1{color:#0f2742;font:800 clamp(30px,7vw,46px)/1.05 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px;font-weight:500}
+.search{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
+label{display:block;font-weight:600;margin-bottom:6px}
+input[type=search]{width:100%;font:inherit;font-size:18px;padding:15px 16px;border-radius:12px;border:2px solid var(--line);background:#f8fbff;color:var(--ink);transition:box-shadow .15s,border-color .15s}
+input[type=search]:focus{border-color:var(--brand);box-shadow:var(--glow);outline:none;background:#fff}
+input[type=search]::placeholder{color:var(--muted)}
+input:focus-visible,button:focus-visible,.row:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hint{font-size:14px;color:var(--muted)}
+.hint:not(:empty){margin-top:8px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;width:100%;font:inherit;color:inherit;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;cursor:pointer;box-shadow:var(--shadow)}
+.row:hover{border-color:var(--brand)}
+.row b{font-weight:600}
+.row .meta{color:var(--muted);font-size:14px;white-space:nowrap}
+.count{font-size:14px;color:var(--muted);margin:10px 2px 4px}
+mark{background:#bcd8ff;color:#0f2742;border-radius:3px;padding:0 1px}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.student{margin-top:10px}
+.who{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end;margin:6px 0 16px}
+.who h2{font:800 clamp(24px,5.5vw,32px)/1.1 "Bricolage Grotesque",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.who .roll{color:var(--muted);font-weight:500}
+.tools{display:flex;gap:8px}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+.paper{display:grid;grid-template-columns:1fr auto;gap:6px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.paper.next{border:2px solid var(--brand);background:var(--soon);box-shadow:var(--glow)}
+.paper.past{opacity:.55}
+.when{font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:700;background:var(--brand);color:var(--brand-ink);border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:1px}
+.course{font-size:18px;font-weight:600;line-height:1.3;grid-column:1}
+.info{color:var(--muted);font-size:14px;grid-column:1}
+.seat{grid-column:2;grid-row:1 / span 3;align-self:center;background:var(--tag);color:var(--tag-ink);border-radius:12px;padding:10px 14px;min-width:190px;box-shadow:0 6px 16px rgba(18,49,92,.25)}
+.seat .blk{font-size:13px;font-weight:700;text-align:center;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.25)}
+.seat .cells{display:flex;gap:16px;justify-content:space-around}
+.seat .cell{text-align:center}
+.seat .lbl{font-size:12px;font-weight:600}
+.seat .no{font:800 28px/1.1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.01em}
+@media (max-width:480px){
+  .paper{grid-template-columns:1fr}
+  .seat{grid-column:1;grid-row:auto;margin-top:6px}
+}
+.back{margin:4px 0 0}
+.credit{margin-top:40px;text-align:center;font-size:14px;color:var(--muted)}
+.credit b{color:var(--ink);font-weight:600}
+footer{margin-top:36px;font-size:13px;color:var(--muted)}
+.sr{position:absolute;left:-9999px}
+@media print{.credit,.search,.tools,.back,footer,.list,.count{display:none!important} body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Find your exam seat</h1>
+  <p class="sub">Final Examination · Fall 2026</p>
+
+  <div class="search">
+    <label for="q">Name or roll number</label>
+    <input id="q" type="search" placeholder="e.g. 23K-0829 or Abdul Mannan" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+
+  <div class="credit">Made by <b>Ahmed Raza</b></div>
+</div>
+
+<script src="students.js"></script>
+<script>
+(function(){
+  var q=document.getElementById('q'), out=document.getElementById('out'), hint=document.getElementById('hint');
+  var data=[], selected=null;
+  var MONTHS={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
+  function compact(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')}
+  function parseDate(s){var p=s.split('-');return new Date(2000+ +p[2],MONTHS[p[1]],+p[0])}
+  function fmtDate(s){var d=parseDate(s);return DAYS[d.getDay()]+', '+d.getDate()+' '+p2(s)}
+  function p2(s){var m=s.split('-')[1];return ({Jan:'January',Feb:'February',Mar:'March',Dec:'December'})[m]||m}
+  function t12(h,m){var ap=h>=12?'PM':'AM';var hh=h%12||12;return hh+':'+m+' '+ap}
+  function fmtTime(t){
+    var a=t.split('-'), s=a[0].split(':'), e=a[1].split(':');
+    var sh=+s[0], eh=+e[0];
+    if(eh<sh||(eh<9&&sh>=9))eh+=12; // 03:30 means 3:30 PM
+    if(eh<=sh&&eh<12)eh+=12;
+    return t12(sh,s[1])+' – '+t12(eh,e[1]);
+  }
+  var BLOCKS={AB1:'CS Block',AB2:'EE Block',AB3:'Cyber Block'};
+  function seatParts(seat){
+    var lab=seat.match(/^(AB\d)\s*Lab\s*(\d+)\s*-\s*(\d+)$/);
+    if(lab)return {block:lab[1]+(BLOCKS[lab[1]]?' ('+BLOCKS[lab[1]]+')':''),roomLabel:'Lab',room:lab[2],no:lab[3]};
+    var m=seat.match(/^(AB\d)\s*Room\s*([A-Z]+\d*)\s+(\d+)-(\d+)$/);
+    if(!m)return {block:'',roomLabel:'Room No.',room:'',no:seat};
+    return {block:m[1]+(BLOCKS[m[1]]?' ('+BLOCKS[m[1]]+')':''),roomLabel:'Room No.',room:m[2]+'-'+m[3],no:m[4]};
+  }
+  function hl(text,terms){
+    terms=terms.filter(Boolean).sort(function(x,y){return y.length-x.length});
+    if(!terms.length)return esc(text);
+    var re=new RegExp('('+terms.map(function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')','ig');
+    return text.split(re).map(function(part,i){return i%2?'<mark>'+esc(part)+'</mark>':esc(part)}).join('');
+  }
+  function sectionOf(st){return st.e.length?st.e[0][2]:''}
+
+  function search(raw){
+    var n=norm(raw), c=compact(raw);
+    if(!n)return [];
+    var terms=n.split(' ');
+    var looksRoll=/\d/.test(raw);
+    var res=[];
+    for(var i=0;i<data.length;i++){
+      var st=data[i], ok=false;
+      if(looksRoll && compact(st.r).indexOf(c)!==-1) ok=true;
+      else{
+        var nn=st._n; ok=true;
+        for(var j=0;j<terms.length;j++){ if(nn.indexOf(terms[j])===-1){ok=false;break} }
+      }
+      if(ok)res.push(st);
+    }
+    // rank: exact roll, roll prefix, name prefix, then alpha
+    res.sort(function(a,b){
+      function score(s){
+        if(compact(s.r)===c)return 0;
+        if(compact(s.r).indexOf(c)===0)return 1;
+        if(s._n.indexOf(n)===0)return 2;
+        return 3;
+      }
+      var d=score(a)-score(b); return d||a.n.localeCompare(b.n);
+    });
+    return res;
+  }
+
+  function renderList(raw){
+    var res=search(raw);
+    var terms=norm(raw).split(' ').concat(/\d/.test(raw)?[raw.trim()]:[]);
+    if(!res.length){
+      out.innerHTML='<div class="empty">No student found for “'+esc(raw)+'”. Try just the roll number (like 23K-0829), or fewer words from your name.</div>';
+      return;
+    }
+    var shown=res.slice(0,40);
+    var h='<div class="count">'+res.length+' match'+(res.length>1?'es':'')+(res.length>shown.length?' · showing first '+shown.length+' — type more to narrow down':'')+'</div><div class="list">';
+    shown.forEach(function(s){
+      h+='<button class="row" data-r="'+esc(s.r)+'"><span><b>'+hl(s.n,terms)+'</b><br><span class="meta">'+hl(s.r,/\d/.test(raw)?[raw.trim()]:[])+'</span></span><span class="meta">'+esc(sectionOf(s))+'</span></button>';
+    });
+    out.innerHTML=h+'</div>';
+    if(res.length===1 && compact(res[0].r)===compact(raw)) showStudent(res[0],true);
+  }
+
+  function showStudent(st,fromSearch){
+    selected=st;
+    var now=new Date(); now.setHours(0,0,0,0);
+    var papers=st.e.slice().sort(function(a,b){
+      var d=parseDate(a[3])-parseDate(b[3]); return d||a[4].localeCompare(b[4]);
+    });
+    var nextIdx=-1;
+    for(var i=0;i<papers.length;i++){ if(parseDate(papers[i][3])>=now){nextIdx=i;break} }
+    var h='';
+    if(!fromSearch) h+='<p class="back"><button class="btn" id="back">← Back to results</button></p>';
+    h+='<div class="student"><div class="who"><div><h2>'+esc(st.n)+'</h2><div class="roll">'+esc(st.r)+' · '+esc(sectionOf(st))+' · '+papers.length+' paper'+(papers.length>1?'s':'')+'</div></div>'+
+       '<div class="tools"><button class="btn" id="copy">Copy link</button><button class="btn" id="print">Print</button></div></div>';
+    papers.forEach(function(p,i){
+      var sp=seatParts(p[6]);
+      var cls='paper'+(i===nextIdx?' next':'')+(nextIdx===-1||i<nextIdx?' past':'');
+      h+='<div class="'+cls+'"><div class="when">'+fmtDate(p[3])+' · '+fmtTime(p[4])+(i===nextIdx?'<span class="badge">Next paper</span>':'')+'</div>'+
+         '<div class="course">'+esc(p[1])+'</div>'+
+         '<div class="info">'+esc(p[0])+' · '+esc(p[2])+(p[5]?' · '+esc(p[5]):'')+'</div>'+
+         '<div class="seat"><div class="blk">'+esc(sp.block)+'</div><div class="cells"><div class="cell"><div class="lbl">'+sp.roomLabel+'</div><div class="no">'+esc(sp.room)+'</div></div>'+'<div class="cell"><div class="lbl">Seat</div><div class="no">'+esc(sp.no)+'</div></div></div></div></div>';
+    });
+    out.innerHTML=h+'</div>';
+    try{history.replaceState(null,'','#'+encodeURIComponent(st.r))}catch(e){}
+    var b=document.getElementById('back'); if(b)b.onclick=function(){selected=null;history.replaceState(null,'',location.pathname);renderList(q.value);q.focus()};
+    document.getElementById('print').onclick=function(){window.print()};
+    document.getElementById('copy').onclick=function(){
+      var btn=this, url=location.href;
+      (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){btn.textContent='Copied'},function(){window.prompt('Copy this link',url)});
+      setTimeout(function(){btn.textContent='Copy link'},1500);
+    };
+    window.scrollTo({top:0});
+  }
+
+  out.addEventListener('click',function(e){
+    var r=e.target.closest('.row'); if(!r)return;
+    var st=data.find(function(s){return s.r===r.getAttribute('data-r')});
+    if(st)showStudent(st,false);
+  });
+
+  var timer;
+  q.addEventListener('input',function(){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(!q.value.trim()){out.innerHTML='';return}
+      renderList(q.value);
+    },120);
+  });
+
+  function init(d){
+    data=d; data.forEach(function(s){s._n=norm(s.n)+' '+compact(s.r)});
+    q.disabled=false;
+    hint.textContent='';
+    var h=''; try{h=decodeURIComponent((location.hash||'').slice(1))}catch(e){}
+    if(h){
+      var st=data.find(function(s){return s.r.toLowerCase()===h.toLowerCase()});
+      if(st){q.value=st.r;showStudent(st,true);return}
+    }
+    q.focus();
+  }
+  if(window.STUDENTS) init(window.STUDENTS);
+  else window.addEventListener('load',function(){
+    if(window.STUDENTS) init(window.STUDENTS);
+    else hint.textContent='Could not load students.js. Make sure it is uploaded next to index.html, then refresh.';
+  });
+})();
+</script>
+</body>
+</html>
